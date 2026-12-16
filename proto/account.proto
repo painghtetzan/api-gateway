@@ -1,0 +1,91 @@
+syntax = "proto3";
+
+package account.v1;
+import "google/protobuf/timestamp.proto";
+option go_package = "account-portfolio/proto;accountv1";
+
+enum AccountType {
+  ACCOUNT_TYPE_UNSPECIFIED = 0;
+  ACCOUNT_TYPE_DEMO = 1;
+  ACCOUNT_TYPE_REAL = 2;
+}
+
+enum AssetType {
+  ASSET_TYPE_UNSPECIFIED = 0;
+  ASSET_TYPE_STOCK = 1;
+  ASSET_TYPE_ETF = 2;
+  ASSET_TYPE_CRYPTO = 3;
+  ASSET_TYPE_FOREX = 4;
+  ASSET_TYPE_COMMODITY = 5;
+}
+
+enum Currency {
+  CURRENCY_UNSPECIFIED = 0;
+  CURRENCY_USD = 1;
+  CURRENCY_SGD = 2;
+}
+
+message Account {
+  string id = 1;
+  string user_id = 2;
+  AccountType type = 3;
+  google.protobuf.Timestamp created_at = 4;
+  google.protobuf.Timestamp updated_at = 5;
+}
+
+message CashBalance {
+  string id = 1;
+  string account_id = 2;
+  Currency currency = 3;
+  int64 balance_minor = 4;
+  int64 available_minor = 5;
+  int64 reserved_minor = 6;
+  google.protobuf.Timestamp updated_at = 7;
+}
+
+message Position {
+  string id = 1;
+  string account_id = 2;
+  string symbol = 3;
+  AssetType asset_type = 4;
+  Currency currency = 5;
+  string quantity = 6;              // NUMERIC(28, 8) -> string (never float!)
+  string reserved_quantity = 7;     // NUMERIC(28, 8) -> string
+  int64 avg_entry_price_minor = 8;  // BIGINT -> int64 (cents/minor units)
+  google.protobuf.Timestamp updated_at = 9;
+}
+
+message GetAccountRequest {
+  string user_id = 1;
+}
+
+message GetAccountResponse {
+  Account account = 1;
+  repeated CashBalance cash_balances = 2;
+  repeated Position positions = 3;
+}
+
+service AccountService {
+  rpc Register(RegisterRequest) returns (AuthResponse);
+  rpc Login(LoginRequest) returns (AuthResponse);
+
+  rpc GetDemoAccount(GetAccountRequest) returns (GetAccountResponse);
+  rpc GetRealAccount(GetAccountRequest) returns (GetAccountResponse);
+}
+
+message RegisterRequest {
+  string name = 1;
+  string email = 2;
+  string password = 3;
+}
+
+message LoginRequest {
+  string email = 1;
+  string password = 2;
+}
+
+message AuthResponse {
+  string user_id = 1;
+  string email = 2;
+  int64 expires_in = 3;
+}
