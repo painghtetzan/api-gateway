@@ -9,6 +9,7 @@ pub struct Config {
     pub upstream_timeout: Duration,
     pub rate_limit_max_requests: usize,
     pub rate_limit_window_secs: u64,
+    pub lb_price_url: String
 }
 
 impl Config {
@@ -41,6 +42,10 @@ impl Config {
                 .ok()
                 .and_then(|v| v.parse().ok())
                 .unwrap_or(60),
+            lb_price_url: env::var("LB_URL")
+                .ok()
+                .filter(|s| !s.trim().is_empty())
+                .expect("LB_URL must be set and non-empty")
         }
     }
 }

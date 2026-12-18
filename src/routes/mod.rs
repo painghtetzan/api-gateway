@@ -14,6 +14,7 @@ use crate::{
 pub mod account;
 pub mod auth;
 pub mod health;
+pub mod ws;
 
 pub fn build_router(state: AppState) -> Router {
     let cors = CorsLayer::new()
@@ -38,6 +39,7 @@ pub fn build_router(state: AppState) -> Router {
 
     Router::new()
         .route("/healthz", get(health::healthz))
+        .route("/ws", get(ws::ws_proxy_handler))
         .nest("/api/v1", public_v1.merge(protected_v1))
         .layer(cors)
         .with_state(state)

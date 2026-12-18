@@ -16,6 +16,7 @@ pub struct AppState {
     pub config: Config,
     pub redis: ConnectionManager,
     pub account_client: AccountServiceClient<Channel>,
+   
 }
 
 impl AppState {

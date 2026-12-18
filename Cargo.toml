@@ -5,7 +5,7 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-axum = "0.8.9"
+axum = { version = "0.8.9", features = ["ws"] }
 tokio = { version = "1", features = ["full"] }
 tower = "0.5"
 tower-http = { version = "0.6", features = ["trace", "cors", "request-id", "propagate-header", "timeout"] }
@@ -21,6 +21,8 @@ dotenvy = "0.15"
 thiserror = "2"
 prost-types = "0.14.6"
 uuid = { version = "1.29.3", features = ["v4"] }
+tokio-tungstenite = { version = "0.26", features = ["native-tls"] }
+futures-util = "0.3.34"
 
 [build-dependencies]
 tonic-build = "0.14"
